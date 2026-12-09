@@ -1,0 +1,6 @@
+pandas>=3.0
+SQLAlchemy>=2.0
+pyodbc>=5.3
+selenium>=4.44
+webdriver-manager>=4.0
+python-dotenv>=1.2

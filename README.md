@@ -1,116 +1,72 @@
-\# End-to-End Hotel Reservation Data Pipeline \& QA Automation
+# End-to-End Hotel Reservation Data Pipeline & QA Automation
 
+An end-to-end project that combines **data engineering**, **QA automation** and **business intelligence**:
 
-An enterprise-grade, End-to-End project integrating \*\*Data Engineering\*\*, \*\*QA Automation \& Web Scraping\*\*, and \*\*Business Intelligence (BI)\*\*.
+1. **Ingest:** load ~36K hotel reservations from CSV into Microsoft SQL Server.
+2. **Audit:** a Selenium bot logs into a demo hotel booking site, searches each room type, and compares the live site price with the average price in SQL.
+3. **Visualize:** results and reservation trends are explored in a Tableau dashboard.
 
-\---
+## Tech Stack
 
+| Area | Tools |
+|---|---|
+| Language | Python 3.12 |
+| Data engineering | Pandas, SQLAlchemy, PyODBC |
+| Database | Microsoft SQL Server (Express) |
+| QA automation | Selenium WebDriver, webdriver-manager |
+| BI | Tableau Desktop |
+| Config & secrets | python-dotenv (`.env`, not committed) |
 
-\##  Tech Stack \& Architecture
-
-
-
-\- \*\*Language:\*\* Python 3.x
-
-\- \*\*Data Engineering:\*\* Pandas, SQLAlchemy, PyODBC
-
-\- \*\*Database:\*\* Microsoft SQL Server
-
-\- \*\*QA Automation:\*\* Selenium WebDriver \& Web-Driver Manager
-
-\- \*\*Business Intelligence:\*\* Tableau Desktop
-
-\- \*\*Security:\*\* Python-Dotenv (Environment Variables)
-
-
-
-\---
-
-
-
-\##  Key Features
-
-
-
-\### 1. Data Engineering \& SQL Pipeline
-
-\- Modular database management system using Object-Oriented Programming (OOP).
-
-\- Automated ingestion and processing of data directly into Microsoft SQL Server.
-
-
-
-\### 2. QA Automation Bot
-
-\- Selenium bot built with robust error handling and explicit waits (`WebDriverWait`).
-
-\- Tracks validation milestones and uploads structured results into a dynamic audit table.
-
-
-
-\### 3. Tableau Dashboard
-
-\- Interactive executive metrics monitoring cancellation rates, room prices, and market trends.
-
-
-
-\---
-
-
-
-\##  Repository Structure
-
-
+## Repository Structure
 
 ```text
+├── ReservationToSQL.py     # DataBaseManager: connect, upload CSV, run queries, save results
+├── HotelAutomation.py      # Selenium QA bot + main audit flow
+├── HotelReservations.csv   # Raw reservations dataset
+├── Book1.twbx              # Tableau packaged workbook
+├── requirements.txt        # Python dependencies
+├── .env.example            # Template for local configuration
+└── .gitignore              # Keeps .env, caches and local files out of git
+```
 
-├── data/                 # Raw data storage (HotelReservations\_cln.csv)
+## How It Works
 
-├── src/                  # Python source code
+**`ReservationToSQL.py`** reads `HotelReservations.csv` and writes it to the `reservations` table (replacing it on each run).
 
-│   ├── database\_manager.py
+**`HotelAutomation.py`**:
+1. Reads the average price per room type from `reservations`.
+2. Opens Chrome, logs into the [Adactin demo hotel app](https://adactinhotelapp.com/) and finds the available locations.
+3. For each room type, searches a 1-night stay two days from today and reads the price per night.
+4. Builds a report (SQL price, site price, variance) and saves it to the `QA_Audit_Results` table.
 
-│   ├── hotel\_automation.py
+If a single search fails, the bot logs it and moves on. The browser is always closed at the end.
 
-│   └── main.py
+## Setup
 
-├── dashboards/           # Tableau packaged workbook (.twbx)
+**Prerequisites:** Python 3.12, SQL Server with [ODBC Driver 17](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), Google Chrome, and a free account on the Adactin demo site.
 
-├── .gitignore            # Keeps environment credentials safe
-
-├── requirements.txt      # Project dependencies
-
-└── README.md             # Project documentation (This file)
-
-
-
-Installation \& How to Run ##
-
-
-
-Clone the repository to your local machine:
-
+```bash
 git clone https://github.com/Amit-Mendel/Hotel-Data-Pipeline-Automation
-
-
-
-Install dependencies:
-
+cd Hotel-Data-Pipeline-Automation
 pip install -r requirements.txt
+```
 
+Copy `.env.example` to `.env` and fill in your values:
 
+```ini
+DB_SERVER=YOUR_PC\SQLEXPRESS
+DB_NAME=Hotel Project
+SITE_USER=your_adactin_username
+SITE_PASS=your_adactin_password
+```
 
-Configure your SQL Server name inside a local .env file:
+The connection uses Windows authentication (`trusted_connection=yes`), so no DB password is needed.
 
-DB\_SERVER=YOUR\_SERVER\_NAME
+## Run
 
-DB\_NAME=HotelReservations
+```bash
+python ReservationToSQL.py   # 1. load the CSV into SQL Server
+python HotelAutomation.py    # 2. run the QA price audit
+```
 
-
-
-Run the entire data pipeline:
-
-python src/main.py
-
-
-
+Then open `Book1.twbx` in Tableau to explore the data.
