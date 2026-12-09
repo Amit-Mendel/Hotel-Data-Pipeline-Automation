@@ -43,7 +43,7 @@ If a single search fails, the bot logs it and moves on. The browser is always cl
 
 ## Setup
 
-**Prerequisites:** Python 3.12, SQL Server with [ODBC Driver 17](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), Google Chrome, and a free account on the Adactin demo site.
+**Prerequisites:** Python 3.12, SQL Server with [ODBC Driver 17](https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server), and Google Chrome.
 
 ```bash
 git clone https://github.com/Amit-Mendel/Hotel-Data-Pipeline-Automation
@@ -51,14 +51,14 @@ cd Hotel-Data-Pipeline-Automation
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and fill in your values:
+Copy `.env.example` to `.env` and set your SQL Server name:
 
 ```ini
 DB_SERVER=YOUR_PC\SQLEXPRESS
 DB_NAME=Hotel Project
-SITE_USER=your_adactin_username
-SITE_PASS=your_adactin_password
 ```
+
+`.env.example` already includes a shared test account for the Adactin demo site, so the bot runs as is. If the login fails, the account may have expired from inactivity: register a free account at [adactinhotelapp.com](https://adactinhotelapp.com/) and update `SITE_USER` / `SITE_PASS`.
 
 The connection uses Windows authentication (`trusted_connection=yes`), so no DB password is needed.
 
